@@ -1,0 +1,120 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── User ──
+model User {
+  id                 String           @id @default(uuid()) @db.Uuid
+  email              String           @unique
+  passwordHash       String
+  name               String
+  phone              String?
+  avatarUrl          String?
+  preferredTransport String?          @default("bus")
+  locale             String           @default("en")
+  theme              String           @default("system")
+  isAdmin            Boolean          @default(false)
+  isActive           Boolean          @default(true)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  savedLocations  SavedLocation[]
+  routeHistories  RouteHistory[]
+  subscriptions   UserSubscription[]
+  payments        Payment[]
+
+  @@map("users")
+}
+
+// ── Saved Location ──
+model SavedLocation {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  name       String
+  address    String
+  lat        Float?
+  lng        Float?
+  type       String   @default("other")
+  isFavorite Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("saved_locations")
+}
+
+// ── Route History ──
+model RouteHistory {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  from      String
+  to        String
+  mode      String   @default("balanced")
+  routeJson Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("route_history")
+}
+
+// ── Subscription Plan ──
+model SubscriptionPlan {
+  id        String              @id
+  name      String
+  price     Int
+  features  Json
+  isPopular Boolean             @default(false)
+  isActive  Boolean             @default(true)
+  createdAt DateTime            @default(now())
+
+  subscriptions UserSubscription[]
+
+  @@map("subscription_plans")
+}
+
+// ── User Subscription ──
+model UserSubscription {
+  id                String   @id @default(uuid()) @db.Uuid
+  userId            String   @db.Uuid
+  planId            String
+  status            String   @default("active")
+  billingPeriod     String   @default("monthly")
+  currentPeriodStart DateTime @default(now())
+  currentPeriodEnd   DateTime
+  autoRenew         Boolean  @default(true)
+  paymentMethod     String?
+  cancelledAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan       SubscriptionPlan  @relation(fields: [planId], references: [id])
+  payments   Payment[]
+
+  @@map("user_subscriptions")
+}
+
+// ── Payment ──
+model Payment {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @db.Uuid
+  subscriptionId String   @db.Uuid
+  amount         Int
+  currency       String   @default("BDT")
+  method         String
+  status         String   @default("pending")
+  transactionId  String?
+  createdAt      DateTime @default(now())
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription UserSubscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
