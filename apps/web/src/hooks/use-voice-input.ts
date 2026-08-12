@@ -16,8 +16,8 @@ export function useVoiceInput({ onResult, language = 'en' }: VoiceInputOptions) 
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       recognitionRef.current = new SpeechRecognition();
       recognitionRef.current.continuous = false;
-      recognitionRef.interimResults = true;
-      recognitionRef.lang = language === 'bn' ? 'bn-BD' : 'en-US';
+      recognitionRef.current.interimResults = true;
+      recognitionRef.current.lang = language === 'bn' ? 'bn-BD' : 'en-US';
 
       recognitionRef.current.onresult = (event: any) => {
         const transcript = Array.from(event.results)

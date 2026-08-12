@@ -98,9 +98,15 @@ export default function SubscriptionPage() {
   const handleSubscribe = async (planId: string) => {
     setIsProcessing(true);
     try {
-      const result = await api.subscriptions.create(planId);
+      const result = await api.subscriptions.checkout({
+        planId,
+        billingPeriod: billingPeriod as 'monthly' | 'yearly',
+        paymentMethod: 'sslcommerz',
+      });
       // Redirect to payment
-      window.location.href = result.redirectUrl || '/payment';
+      if (result.checkoutUrl) {
+        window.location.href = result.checkoutUrl;
+      }
     } catch (error) {
       console.error('Subscription failed:', error);
     } finally {

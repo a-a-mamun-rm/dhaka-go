@@ -79,25 +79,27 @@ export const api = {
   // Subscriptions
   subscriptions: {
     plans: () => apiFetch<any[]>('/subscriptions/plans'),
-    create: (planId: string) =>
-      apiFetch<{ sessionId: string }>('/subscriptions/create', {
+    checkout: (data: { planId: string; billingPeriod: 'monthly' | 'yearly'; paymentMethod: string; phone?: string }) =>
+      apiFetch<{ checkoutUrl: string }>('/subscriptions/checkout', {
         method: 'POST',
-        body: JSON.stringify({ planId }),
+        body: JSON.stringify(data),
       }),
-    status: () => apiFetch<any>('/subscriptions/status'),
+    current: () => apiFetch<any>('/subscriptions/current'),
     cancel: () =>
       apiFetch<any>('/subscriptions/cancel', {
         method: 'POST',
       }),
+    payments: () => apiFetch<any[]>('/subscriptions/payments'),
   },
 
   // Admin
   admin: {
     stats: () => apiFetch<any>('/admin/stats'),
     users: (params: { page?: number; limit?: number }) =>
-      apiFetch<any>('/admin/users', {
-        query: new URLSearchParams(params as any).toString(),
-      }),
-    routes: () => apiFetch<any>('/admin/routes'),
+      apiFetch<any>(`/admin/users?${new URLSearchParams(params as any).toString()}`),
+    topRoutes: () => apiFetch<any>('/admin/routes/top'),
+    alerts: () => apiFetch<any>('/admin/alerts'),
+    subscriptions: (params: { page?: number; limit?: number }) =>
+      apiFetch<any>(`/admin/subscriptions?${new URLSearchParams(params as any).toString()}`),
   },
 };
